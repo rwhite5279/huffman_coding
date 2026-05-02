@@ -4,44 +4,28 @@ huffman_coding-min_heap.py
 Demonstrates the use of Huffman Coding to compress and extract data.
 
 Huffman coding takes a set of data--text in the example here--and encodes it
-by doing a frequency analysis of the values in the data. Based on these
-frequencies, data is placed into a binary tree, with more common values
-placed closer to the root of the tree, and less common values farther down.
-Each value is a leaf in the tree, and access to each leaf is given by
-traversing down the tree--0 to the left child, 1 to the right child.
+with the following steps:
 
-See the explanations below for further information.
-
-Based in part on information found at 
-    https://www.w3schools.com/dsa/dsa_ref_huffman_coding.php
-... as well as this information from ChatGPT:
-
-    Here's the key idea:
-    Huffman coding is a greedy algorithm that always combines the two lowest-frequency 
-    nodes at each step. So, it uses a MinHeap, where the lowest value (least frequent) 
-    is at the top.
-    
-    At each step:
-    1. Remove the two smallest nodes from the heap.
-    2. Combine them into a new internal node whose value is the sum of the two.
-    3. Insert the new node back into the heap.
-    4. Repeat until there's only one node left — the root of the Huffman tree.
-
-In development, the challenge for me was realizing that there are *two* trees in
-the algorithm: an initial BinaryHeap (of nodes/trees) that is used as a utility to 
-assemble a second BinaryTree (of key-value pairs) which is what is used to create 
-the final Huffman table... and it's *that* table that is used to encode and decode 
-data into binary.
-
-This project has been sitting in my to-do queue for 363 days. Go me!
-
+1. Do frequency analysis of the keys in the data. 
+2. For each key w/ its accompanying frequency, create a BinaryTree object with
+   the key and value, and no children
+3. Place these BinaryTree objects into a min-heap, with less common values
+   placed closer to the root of the tree and more common values farther down.
+4. Remove two smallest nodes (each a BinaryTree) from the heap. Create a new 
+   "internal" BinaryTree with an empty key, and a value that is the sum of 
+   the values of these two smallest nodes. Make the left and right children 
+   of this new BinaryTree the two nodes that were just removed. Add this new
+   "internal" BinaryTree back into the min-heap.
+5. Continue until there is only a single node--the root--in the min-heap. This
+   root is a BinaryTree with all of the key-value BinaryTrees as subtrees.
+6. Traverse this tree to create a look-up table that has the keys and their
+   paths listed, where a path is made of 0s and 1s: 0 is a left-child descent, 
+   1 is a right-child descent.
 """
 
 __author__ = "Richard White"
-__version__ = "2026-04-28"
+__version__ = "2026-05-02"
 
-import operator # used to sort dictionary of frequencies
-# from binary_tree_class import BinaryHeap
 import sys
 
 class BinaryTree():
@@ -266,22 +250,22 @@ def analyze_effectiveness(string, compressed_string):
     # binary, strips out the '0b', zfills it to create leading zeroes, gets 
     # the length of that byte, and then sums the list of all those bytes
     original_binary_length = sum([len(bin(ord(ch))[2:].zfill(8)) for ch in string])
-    print("Original binary length of " + string + " was: " + str(original_binary_length))
-    print("Compressed length of string after Huffman encoding was: " + str(len(compressed_string)))
+    print("\nOriginal binary length of\n" + string + " was: " + str(original_binary_length))
+    print("\nCompressed length of string after Huffman encoding was: " + str(len(compressed_string)))
     compression_savings = (original_binary_length - len(compressed_string)) / (original_binary_length) * 100
-    print(f"Length of data was compressed by {compression_savings:0.2f}%")
+    print(f"\nLength of data was compressed by {compression_savings:0.2f}%")
 
 def example1():
     # Identify the data to be encoded
+    # choose one of the strings for this demo
     # string = "i am a banana"
-    string = "abra cadabra"
     # string = "lossless"
+    string = "abra cadabra"
     tree_list = create_list_of_letters_and_freqs(string) 
     print(tree_list)
     print("Letter frequencies tabulated...")
     btree = create_binary_tree(tree_list)
-    print(btree)
-    # Let's take a pause here to admire our work to this point
+    btree.pretty_print()
     huffman_dict = {}
     create_huffman_table(btree, '', huffman_dict)
     print(huffman_dict)
@@ -290,38 +274,32 @@ def example1():
     print("String compressed...")
     print(compressed_string)
     recovered_string = huffman_decode(compressed_string, huffman_dict)
-    print("Recovered original string after decoding...")
+    print("\nRecovered original string after decoding...")
     print(recovered_string)
     analyze_effectiveness(string, compressed_string)
     
 def example2():
     # Identify the data to be encoded
-    with open('../textfiles/down_the_rabbit_hole.txt', 'r', encoding='utf-8') as infile:
+    with open('../textfiles/down_the_rabbit_hole-two_paragraphs.txt', 'r', encoding='utf-8') as infile:
         lines = [line for line in infile.readlines()]
-    string = ' '.join(lines)
-    # print(string)
+    string = ''.join(lines)
     tree_list = create_list_of_letters_and_freqs(string) 
-    # print(tree_list)
-    # print("Letter frequencies tabulated...")
+    print(tree_list)
     btree = create_binary_tree(tree_list)
-    # print(btree)
-    # Let's take a pause here to admire our work to this point
+    print(btree)
     huffman_dict = {}
     create_huffman_table(btree, '', huffman_dict)
-    # print(len(huffman_dict))
-    # print(huffman_dict)
     print("Huffman lookup dictionary created...")
     compressed_string = huffman_encode(string, huffman_dict)
     print("String compressed...")
     print(compressed_string)
-    input("Press enter to show recovered string...")
     recovered_string = huffman_decode(compressed_string, huffman_dict)
-    print("Recovered original string after decoding...")
+    print("\nRecovered original string after decoding...")
     print(recovered_string)
     analyze_effectiveness(string, compressed_string)
  
 def main():
-    # example1() 
+    example1() 
     example2()
 
 
