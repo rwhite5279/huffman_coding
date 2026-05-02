@@ -188,8 +188,7 @@ def create_list_of_letters_and_freqs(string):
     tree_list = []
     for key in letter_frequencies.keys():
         tree_list.append(BinaryTree(key, letter_frequencies[key]))
-    tree_list.sort(key=lambda _ : _.value)
-    # print(tree_list)
+    print(tree_list)
     return tree_list
 
 def create_binary_tree(tree_list):
